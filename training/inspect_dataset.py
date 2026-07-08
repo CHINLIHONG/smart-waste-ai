@@ -1,27 +1,17 @@
 from torchvision.datasets import ImageFolder
 from torchvision import transforms
 
-dataset = ImageFolder("training/datasets/trashnet")
+transform = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.ToTensor()
+])
 
-print(f"Total images : {len(dataset)}")
-print(f"Classes      : {dataset.classes}")
-print(f"Num classes  : {len(dataset.classes)}")
-print(f"Mapping      : {dataset.class_to_idx}")
+dataset = ImageFolder(
+    "training/datasets/trashnet",
+    transform=transform
+)
 
 image, label = dataset[0]
 
-print(type(image))
-print(image.size)
+print(image.shape)
 print(label)
-
-transform = transforms.ToTensor()
-
-tensor = transform(image)
-
-print(type(tensor))
-print(tensor.shape)
-print(tensor.dtype)
-print(tensor.min())
-print(tensor.max())
-
-print(tensor)
