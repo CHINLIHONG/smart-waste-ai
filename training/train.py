@@ -6,14 +6,14 @@ from torch.utils.data import DataLoader, random_split
 import torch.optim as optim
 from pathlib import Path
 from experiment_logger import log_experiment
+from torch.optim.lr_scheduler import ReduceLROnPlateau
 
-EXPERIMENT_NAME = "Data Augmentation"
+EXPERIMENT_NAME = "ReduceLROnPlateau"
 TRANSFORMS = "Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize"
 NORMALIZATION = "Yes"
-SCHEDULER = "None"
+SCHEDULER = "ReduceLROnPlateau"
 EARLY_STOPPING = "No"
-NOTES = "Added training-only data augmentation"
-
+NOTES = "Added ReduceLROnPlateau learning rate scheduler"
 
 # -----------------------------
 # Dataset
@@ -112,7 +112,14 @@ optimizer = optim.Adam(
     lr=0.001
 )
 
-epochs = 5
+scheduler = ReduceLROnPlateau(
+    optimizer,
+    mode="max",
+    factor=0.1,
+    patience=2
+)
+
+epochs = 20
 best_val_accuracy = 0.0
 
 # -----------------------------
@@ -184,12 +191,18 @@ for epoch in range(epochs):
 
         print("Best model saved!")
 
+    current_lr = optimizer.param_groups[0]["lr"]
+
     print(
         f"Epoch {epoch+1}/{epochs} | "
+        f"LR: {current_lr:.6f} | "
         f"Loss: {running_loss / len(train_loader):.4f} | "
         f"Train Acc: {train_accuracy:.2f}% | "
         f"Val Acc: {val_accuracy:.2f}%"
     )
+
+    # Step the learning rate scheduler
+    scheduler.step(val_accuracy)
 
 print(f"\nBest Validation Accuracy: {best_val_accuracy:.2f}%")
 

@@ -2,3 +2,4 @@ Experiment,Epochs,Transforms,Normalization,Scheduler,EarlyStopping,Best Val Accu
 Baseline,5,Resize + ToTensor,No,None,No,73.32%,Initial ResNet18 baseline
 ImageNet Normalization,5,Resize + ToTensor + Normalize,Yes,None,No,80.63%,Added ImageNet normalization for pretrained ResNet18
 Data Augmentation,5,Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize,Yes,None,No,77.87%,Added training-only data augmentation
+ReduceLROnPlateau,20,Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize,Yes,ReduceLROnPlateau,No,89.13%,Added ReduceLROnPlateau learning rate scheduler
