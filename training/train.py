@@ -7,17 +7,12 @@ import torch.optim as optim
 from pathlib import Path
 from experiment_logger import log_experiment
 
-EXPERIMENT_NAME = "Baseline"
-
-TRANSFORMS = "Resize + ToTensor"
-
-NORMALIZATION = "No"
-
+EXPERIMENT_NAME = "ImageNet Normalization"
+TRANSFORMS = "Resize + ToTensor + Normalize"
+NORMALIZATION = "Yes"
 SCHEDULER = "None"
-
 EARLY_STOPPING = "No"
-
-NOTES = "Initial ResNet18 baseline"
+NOTES = "Added ImageNet normalization for pretrained ResNet18"
 
 # -----------------------------
 # Dataset
@@ -25,7 +20,11 @@ NOTES = "Initial ResNet18 baseline"
 
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
-    transforms.ToTensor()
+    transforms.ToTensor(),
+    transforms.Normalize(
+        mean=[0.485, 0.456, 0.406],
+        std=[0.229, 0.224, 0.225]
+    )
 ])
 
 dataset = ImageFolder(

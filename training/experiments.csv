@@ -1,2 +1,3 @@
 Experiment,Epochs,Transforms,Normalization,Scheduler,EarlyStopping,Best Val Accuracy,Notes
 Baseline,5,Resize + ToTensor,No,None,No,73.32%,Initial ResNet18 baseline
+ImageNet Normalization,5,Resize + ToTensor + Normalize,Yes,None,No,80.63%,Added ImageNet normalization for pretrained ResNet18
