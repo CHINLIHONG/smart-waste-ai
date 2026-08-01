@@ -8,12 +8,12 @@ from pathlib import Path
 from experiment_logger import log_experiment
 from torch.optim.lr_scheduler import ReduceLROnPlateau
 
-EXPERIMENT_NAME = "ReduceLROnPlateau"
+EXPERIMENT_NAME = "Early Stopping"
 TRANSFORMS = "Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize"
 NORMALIZATION = "Yes"
 SCHEDULER = "ReduceLROnPlateau"
-EARLY_STOPPING = "No"
-NOTES = "Added ReduceLROnPlateau learning rate scheduler"
+EARLY_STOPPING = "Yes"
+NOTES = "Added early stopping with patience=5"
 
 # -----------------------------
 # Dataset
@@ -122,6 +122,9 @@ scheduler = ReduceLROnPlateau(
 epochs = 20
 best_val_accuracy = 0.0
 
+early_stopping_patience = 5
+epochs_without_improvement = 0
+
 # -----------------------------
 # Training
 # -----------------------------
@@ -180,7 +183,7 @@ for epoch in range(epochs):
     if val_accuracy > best_val_accuracy:
 
         best_val_accuracy = val_accuracy
-
+        epochs_without_improvement = 0
         MODEL_DIR = Path("training/models")
         MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -191,6 +194,15 @@ for epoch in range(epochs):
 
         print("Best model saved!")
 
+    else:
+
+        epochs_without_improvement += 1
+
+        print(
+            f"No improvement "
+            f"({epochs_without_improvement}/{early_stopping_patience})"
+        )
+
     current_lr = optimizer.param_groups[0]["lr"]
 
     print(
@@ -200,6 +212,10 @@ for epoch in range(epochs):
         f"Train Acc: {train_accuracy:.2f}% | "
         f"Val Acc: {val_accuracy:.2f}%"
     )
+
+    if epochs_without_improvement >= early_stopping_patience:
+        print("\nEarly stopping triggered.")
+        break
 
     # Step the learning rate scheduler
     scheduler.step(val_accuracy)
