@@ -1,0 +1,2 @@
+Experiment,Epochs,Transforms,Normalization,Scheduler,EarlyStopping,Best Val Accuracy,Notes
+Baseline,5,Resize + ToTensor,No,None,No,73.32%,Initial ResNet18 baseline

@@ -1,0 +1,169 @@
+import torch
+from torch import nn
+from torchvision import models, transforms
+from torchvision.datasets import ImageFolder
+from torch.utils.data import DataLoader, random_split
+import torch.optim as optim
+from pathlib import Path
+from experiment_logger import log_experiment
+
+EXPERIMENT_NAME = "Baseline"
+
+TRANSFORMS = "Resize + ToTensor"
+
+NORMALIZATION = "No"
+
+SCHEDULER = "None"
+
+EARLY_STOPPING = "No"
+
+NOTES = "Initial ResNet18 baseline"
+
+# -----------------------------
+# Dataset
+# -----------------------------
+
+transform = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.ToTensor()
+])
+
+dataset = ImageFolder(
+    "training/datasets/trashnet",
+    transform=transform
+)
+
+train_size = int(0.8 * len(dataset))
+val_size = len(dataset) - train_size
+
+generator = torch.Generator().manual_seed(42)
+
+train_dataset, val_dataset = random_split(
+    dataset,
+    [train_size, val_size],
+    generator=generator
+)
+
+train_loader = DataLoader(
+    train_dataset,
+    batch_size=32,
+    shuffle=True
+)
+
+val_loader = DataLoader(
+    val_dataset,
+    batch_size=32,
+    shuffle=False
+)
+
+# -----------------------------
+# Model
+# -----------------------------
+
+model = models.resnet18(
+    weights=models.ResNet18_Weights.DEFAULT
+)
+
+model.fc = nn.Linear(
+    model.fc.in_features,
+    6
+)
+
+criterion = nn.CrossEntropyLoss()
+
+optimizer = optim.Adam(
+    model.parameters(),
+    lr=0.001
+)
+
+epochs = 5
+best_val_accuracy = 0.0
+
+# -----------------------------
+# Training
+# -----------------------------
+
+for epoch in range(epochs):
+
+    model.train()
+
+    running_loss = 0.0
+    train_correct = 0
+    train_total = 0
+
+    for images, labels in train_loader:
+
+        optimizer.zero_grad()
+
+        outputs = model(images)
+
+        loss = criterion(outputs, labels)
+
+        loss.backward()
+
+        optimizer.step()
+
+        running_loss += loss.item()
+
+        _, predicted = torch.max(outputs, 1)
+
+        train_total += labels.size(0)
+        train_correct += (predicted == labels).sum().item()
+
+    train_accuracy = 100 * train_correct / train_total
+
+    # -----------------------------
+    # Validation
+    # -----------------------------
+
+    model.eval()
+
+    correct = 0
+    total = 0
+
+    with torch.no_grad():
+
+        for images, labels in val_loader:
+
+            outputs = model(images)
+
+            _, predicted = torch.max(outputs, 1)
+
+            total += labels.size(0)
+            correct += (predicted == labels).sum().item()
+
+    val_accuracy = 100 * correct / total
+
+    if val_accuracy > best_val_accuracy:
+
+        best_val_accuracy = val_accuracy
+
+        MODEL_DIR = Path("training/models")
+        MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
+        torch.save(
+            model.state_dict(),
+            MODEL_DIR / "best_model.pth"
+        )
+
+        print("Best model saved!")
+
+    print(
+        f"Epoch {epoch+1}/{epochs} | "
+        f"Loss: {running_loss / len(train_loader):.4f} | "
+        f"Train Acc: {train_accuracy:.2f}% | "
+        f"Val Acc: {val_accuracy:.2f}%"
+    )
+
+print(f"\nBest Validation Accuracy: {best_val_accuracy:.2f}%")
+
+log_experiment(
+    experiment=EXPERIMENT_NAME,
+    epochs=epochs,
+    transforms=TRANSFORMS,
+    normalization=NORMALIZATION,
+    scheduler=SCHEDULER,
+    early_stopping=EARLY_STOPPING,
+    best_val_accuracy=best_val_accuracy,
+    notes=NOTES
+)
