@@ -7,18 +7,36 @@ import torch.optim as optim
 from pathlib import Path
 from experiment_logger import log_experiment
 
-EXPERIMENT_NAME = "ImageNet Normalization"
-TRANSFORMS = "Resize + ToTensor + Normalize"
+EXPERIMENT_NAME = "Data Augmentation"
+TRANSFORMS = "Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize"
 NORMALIZATION = "Yes"
 SCHEDULER = "None"
 EARLY_STOPPING = "No"
-NOTES = "Added ImageNet normalization for pretrained ResNet18"
+NOTES = "Added training-only data augmentation"
+
 
 # -----------------------------
 # Dataset
 # -----------------------------
 
-transform = transforms.Compose([
+train_transform = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.RandomHorizontalFlip(p=0.5),
+    transforms.RandomRotation(15),
+    transforms.ColorJitter(
+        brightness=0.2,
+        contrast=0.2,
+        saturation=0.2,
+        hue=0.1
+    ),
+    transforms.ToTensor(),
+    transforms.Normalize(
+        mean=[0.485, 0.456, 0.406],
+        std=[0.229, 0.224, 0.225]
+    )
+])
+
+val_transform = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
     transforms.Normalize(
@@ -27,20 +45,39 @@ transform = transforms.Compose([
     )
 ])
 
-dataset = ImageFolder(
+train_full_dataset = ImageFolder(
     "training/datasets/trashnet",
-    transform=transform
+    transform=train_transform
 )
 
-train_size = int(0.8 * len(dataset))
-val_size = len(dataset) - train_size
+val_full_dataset = ImageFolder(
+    "training/datasets/trashnet",
+    transform=val_transform
+)
+
+dataset_size = len(train_full_dataset)
+
+train_size = int(0.8 * dataset_size)
+val_size = dataset_size - train_size
 
 generator = torch.Generator().manual_seed(42)
 
-train_dataset, val_dataset = random_split(
-    dataset,
-    [train_size, val_size],
+indices = torch.randperm(
+    dataset_size,
     generator=generator
+).tolist()
+
+train_indices = indices[:train_size]
+val_indices = indices[train_size:]
+
+train_dataset = torch.utils.data.Subset(
+    train_full_dataset,
+    train_indices
+)
+
+val_dataset = torch.utils.data.Subset(
+    val_full_dataset,
+    val_indices
 )
 
 train_loader = DataLoader(
