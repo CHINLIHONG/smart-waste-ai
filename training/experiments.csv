@@ -4,3 +4,4 @@ ImageNet Normalization,5,Resize + ToTensor + Normalize,Yes,None,No,80.63%,Added 
 Data Augmentation,5,Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize,Yes,None,No,77.87%,Added training-only data augmentation
 ReduceLROnPlateau,20,Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize,Yes,ReduceLROnPlateau,No,89.13%,Added ReduceLROnPlateau learning rate scheduler
 Early Stopping,20,Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize,Yes,ReduceLROnPlateau,Yes,90.12%,Added early stopping with patience=5
+ResNet50,20,Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize,Yes,ReduceLROnPlateau,Yes,92.69%,ResNet50 comparison using same training configuration as ResNet18

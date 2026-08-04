@@ -81,7 +81,7 @@ val_loader = DataLoader(
 # Model
 # -----------------------------
 
-model = models.resnet18(weights=None)
+model = models.resnet50(weights=None)
 
 model.fc = nn.Linear(
     model.fc.in_features,
