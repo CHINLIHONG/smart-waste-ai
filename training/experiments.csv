@@ -5,3 +5,4 @@ Data Augmentation,5,Resize + Flip + Rotation + ColorJitter + ToTensor + Normaliz
 ReduceLROnPlateau,20,Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize,Yes,ReduceLROnPlateau,No,89.13%,Added ReduceLROnPlateau learning rate scheduler
 Early Stopping,20,Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize,Yes,ReduceLROnPlateau,Yes,90.12%,Added early stopping with patience=5
 ResNet50,20,Resize + Flip + Rotation + ColorJitter + ToTensor + Normalize,Yes,ReduceLROnPlateau,Yes,92.69%,ResNet50 comparison using same training configuration as ResNet18
+ResNet50 Dataset V2,20,RandomResizedCrop + Flip + Rotation + ColorJitter + GaussianBlur + ToTensor + Normalize,Yes,ReduceLROnPlateau,Yes,94.27%,Fine-tuned existing best ResNet50 on expanded garbage dataset with stronger real-world augmentation and lower learning rate

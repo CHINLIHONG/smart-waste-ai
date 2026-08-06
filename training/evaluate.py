@@ -21,7 +21,7 @@ from sklearn.metrics import (
 # Configuration
 # -----------------------------
 
-DATASET_PATH = "training/datasets/trashnet"
+DATASET_PATH = "training/datasets/garbage"
 MODEL_PATH = "training/models/best_model.pth"
 RESULTS_DIR = Path("training/results")
 
