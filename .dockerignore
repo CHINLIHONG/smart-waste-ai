@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+
+.git/
+.gitignore
+
+training/datasets/
+training/test_images/
+training/__pycache__/
+
+*.csv
