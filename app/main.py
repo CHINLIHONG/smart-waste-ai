@@ -88,6 +88,13 @@ def root():
         "message": "Smart Waste AI API is running"
     }
 
+@app.get("/health")
+def health():
+    return {
+        "status": "healthy",
+        "model": "resnet50",
+        "model_loaded": True
+    }
 
 # -----------------------------
 # Prediction Endpoint
