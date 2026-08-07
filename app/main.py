@@ -2,6 +2,10 @@ from io import BytesIO
 from pathlib import Path
 
 import torch
+
+torch.set_num_threads(1)
+torch.set_num_interop_threads(1)
+
 from torch import nn
 from torchvision import models, transforms
 from PIL import Image
@@ -54,7 +58,8 @@ model.fc = nn.Linear(
 model.load_state_dict(
     torch.load(
         MODEL_PATH,
-        map_location="cpu"
+        map_location="cpu",
+        weights_only=True
     )
 )
 
