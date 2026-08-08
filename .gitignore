@@ -18,3 +18,5 @@ training/test_images/
 
 # Generated cache
 training/__pycache__/
+app/__pycache__/
+tests/__pycache__/
