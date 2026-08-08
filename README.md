@@ -1,6 +1,6 @@
 # Smart Waste AI
 
-An end-to-end waste image classification system built with PyTorch, FastAPI, Docker, and Render.
+An end-to-end waste image classification application built with PyTorch, FastAPI, Docker, GitHub Actions, and Render.
 
 Smart Waste AI classifies waste images into six categories:
 
@@ -11,11 +11,16 @@ Smart Waste AI classifies waste images into six categories:
 - Plastic
 - Trash
 
-The project covers the complete machine learning workflow from model training and evaluation to API development, containerization, and cloud deployment.
+The project covers the complete machine learning engineering workflow from model training and evaluation to API development, automated testing, containerization, CI, and cloud deployment.
 
-## Live API
+---
+
+## Live Demo
 
 The application is deployed as a Dockerized FastAPI service on Render.
+
+**Web Application:**  
+https://smart-waste-ai-1-jx40.onrender.com
 
 **API Documentation:**  
 https://smart-waste-ai-1-jx40.onrender.com/docs
@@ -30,44 +35,63 @@ https://smart-waste-ai-1-jx40.onrender.com/health
 ## Project Architecture
 
 ```text
-Client
+User
   │
-  │ Image Upload
+  │ Upload Waste Image
+  ▼
+Web Interface
+  │
+  │ POST /predict
   ▼
 FastAPI
   │
-  │ Preprocessing
+  │ Image Validation
+  │ Image Preprocessing
   ▼
 ResNet50
   │
   │ PyTorch Inference
   ▼
 Prediction + Confidence Scores
+  │
+  ▼
+Web Interface
 ```
 
-Deployment:
+### Deployment and CI
 
 ```text
+Developer
+    │
+    │ git push
+    ▼
 GitHub
-   │
-   ▼
+    │
+    ├──── GitHub Actions
+    │        │
+    │        ├── Install dependencies
+    │        ├── Check Python syntax
+    │        └── Run automated API tests
+    │
+    ▼
 Render
-   │
-   ▼
-Docker Image
-   │
-   ▼
+    │
+    ▼
+Docker Build
+    │
+    ▼
 Docker Container
-   │
-   ▼
-FastAPI + PyTorch + ResNet50
+    │
+    ├── Web Interface
+    ├── FastAPI
+    └── PyTorch + ResNet50
 ```
 
 ---
 
 ## Model Development
 
-The project initially used a transfer-learning approach for six-class waste classification.
+The project uses transfer learning with ResNet50 for six-class waste classification.
 
 ### Initial Model
 
@@ -129,17 +153,35 @@ Evaluation was performed on 1,554 validation images.
 
 ---
 
+## Web Interface
+
+The project includes a lightweight browser interface built with HTML, CSS, and JavaScript.
+
+Users can:
+
+- Select and preview a waste image
+- Submit the image to the FastAPI backend
+- View the predicted waste category
+- View the model confidence
+- Compare probability scores across all six classes
+
+The frontend communicates with the backend using the Fetch API and the `/predict` endpoint.
+
+Because the frontend and API are served by the same FastAPI application, the same interface works locally and after deployment without hardcoded API URLs.
+
+---
+
 ## API
 
 The trained model is served using FastAPI.
 
 ### `GET /`
 
-Returns basic API status information.
+Serves the Smart Waste AI web interface.
 
 ### `GET /health`
 
-Health-check endpoint used by the deployment platform.
+Health-check endpoint used to verify that the application and model are available.
 
 Example response:
 
@@ -155,7 +197,13 @@ Example response:
 
 Accepts an image and returns the predicted waste class, confidence score, and probabilities for all six classes.
 
-Example:
+The endpoint includes validation for:
+
+- Unsupported non-image uploads
+- Files larger than 5 MB
+- Invalid or corrupted image data
+
+Example response:
 
 ```json
 {
@@ -175,24 +223,53 @@ Example:
 
 ---
 
+## Automated Testing and CI
+
+Automated API tests are implemented using `pytest` and FastAPI's `TestClient`.
+
+The current test suite verifies:
+
+- Health endpoint availability
+- Rejection of unsupported non-image uploads
+- Rejection of corrupted or invalid image data
+
+GitHub Actions runs CI automatically on pushes and pull requests to `main`.
+
+The CI workflow:
+
+1. Creates a clean Ubuntu environment
+2. Checks out the repository
+3. Configures Python
+4. Installs project dependencies
+5. Checks Python source syntax
+6. Runs the automated API test suite
+
+This provides an automated check that the application can be installed and that core API behavior remains functional after code changes.
+
+---
+
 ## Docker
 
-The inference API is containerized using Docker.
+The application is containerized using Docker.
 
-The Docker image contains only the components required for inference:
+The Docker image contains the components required to serve both the web interface and inference API:
 
 ```text
-Python
+Docker Container
+├── Frontend
+│   ├── HTML
+│   ├── CSS
+│   └── JavaScript
+│
 ├── FastAPI
 ├── Uvicorn
 ├── PyTorch
 ├── Torchvision
 ├── Pillow
-├── Application code
-└── Trained model
+└── ResNet50 Model
 ```
 
-Training datasets, virtual environments, test images, and development artifacts are excluded from the Docker build context.
+Training datasets, virtual environments, test images, and unnecessary development artifacts are excluded from the Docker build context.
 
 ### Build
 
@@ -206,7 +283,7 @@ docker build -t smart-waste-ai .
 docker run -p 8000:8000 smart-waste-ai
 ```
 
-The API is then available at:
+The web application is then available at:
 
 ```text
 http://localhost:8000
@@ -253,16 +330,28 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Start the API
+### 4. Start the application
 
 ```bash
 python -m uvicorn app.main:app --reload
 ```
 
-Open:
+Open the web interface:
+
+```text
+http://127.0.0.1:8000
+```
+
+API documentation:
 
 ```text
 http://127.0.0.1:8000/docs
+```
+
+### 5. Run automated tests
+
+```bash
+python -m pytest tests/test_api.py -v
 ```
 
 ---
@@ -272,8 +361,22 @@ http://127.0.0.1:8000/docs
 ```text
 smart-waste-ai/
 │
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
 ├── app/
+│   ├── __init__.py
 │   └── main.py
+│
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+│
+├── tests/
+│   ├── __init__.py
+│   └── test_api.py
 │
 ├── training/
 │   ├── models/
@@ -299,7 +402,7 @@ smart-waste-ai/
 
 ## Technologies
 
-**Machine Learning**
+### Machine Learning
 
 - Python
 - PyTorch
@@ -309,13 +412,27 @@ smart-waste-ai/
 - Image Augmentation
 - scikit-learn
 
-**Backend**
+### Backend
 
 - FastAPI
 - Uvicorn
 - Pillow
 
-**Deployment**
+### Frontend
+
+- HTML
+- CSS
+- JavaScript
+- Fetch API
+
+### Testing and CI
+
+- pytest
+- FastAPI TestClient
+- GitHub Actions
+- Ubuntu CI runner
+
+### Deployment
 
 - Docker
 - Render
@@ -332,13 +449,17 @@ The initial model achieved more than 92% validation accuracy but performed poorl
 
 Rather than relying only on the original validation metric, the failure was investigated as a data-distribution problem. Dataset diversity and augmentation were improved before the existing model was fine-tuned at a lower learning rate.
 
-The project also demonstrates the separation between:
+The project also provided practical experience with the distinction between:
 
 - model training and inference
+- validation performance and external sanity testing
+- client-side and server-side validation
+- frontend and backend responsibilities
 - local and deployed environments
 - Docker images and running containers
-- application code and runtime dependencies
-- internal evaluation and external sanity testing
+- application and test dependencies
+- manual testing and automated testing
+- local development and CI environments
 
 ---
 
@@ -348,15 +469,15 @@ The project also demonstrates the separation between:
 - Waste images containing several different materials can be inherently ambiguous for a single-label classifier.
 - Performance may degrade on waste categories or environments not represented in the training data.
 - The current system performs classification rather than object detection or material segmentation.
+- The public demo is hosted on a resource-constrained free cloud service and may experience cold starts.
 
 ---
 
 ## Future Improvements
 
-- Larger independent real-world test set
-- Additional training data from diverse environments
-- Lightweight web interface for image upload and prediction
-- CI testing with GitHub Actions
-- API rate limiting and production security controls
-- Deployment to AWS or Azure
-- Model optimization for lower-memory inference
+- Build a larger independent real-world evaluation set
+- Collect additional training data from more diverse environments
+- Add API rate limiting and stronger production security controls
+- Optimize model inference and memory usage
+- Deploy the container to AWS or Azure
+- Explore object detection or material segmentation for images containing multiple waste objects
