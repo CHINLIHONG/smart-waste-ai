@@ -8,9 +8,11 @@ torch.set_num_interop_threads(1)
 
 from torch import nn
 from torchvision import models, transforms
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 
 # -----------------------------
@@ -18,7 +20,9 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 # -----------------------------
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = BASE_DIR / "frontend"
 MODEL_PATH = BASE_DIR / "training" / "models" / "best_model.pth"
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 
 CLASSES = [
     "cardboard",
@@ -76,6 +80,11 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.mount(
+    "/static",
+    StaticFiles(directory=FRONTEND_DIR),
+    name="static"
+)
 
 # -----------------------------
 # Health Check
@@ -83,10 +92,9 @@ app = FastAPI(
 
 @app.get("/")
 def root():
-
-    return {
-        "message": "Smart Waste AI API is running"
-    }
+    return FileResponse(
+        FRONTEND_DIR / "index.html"
+    )
 
 @app.get("/health")
 def health():
@@ -104,28 +112,36 @@ def health():
 async def predict(
     file: UploadFile = File(...)
 ):
-
+    
+        # Check declared file type
     if file.content_type is None or not file.content_type.startswith("image/"):
         raise HTTPException(
-            status_code=400,
-            detail="Uploaded file must be an image."
+            status_code=415,
+            detail="Only image files are supported."
         )
-
+    
+    # Read uploaded file
+    contents = await file.read()
+    
+    # Check file size
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="Image must be smaller than 5 MB."
+        )
+    
+    # Check whether the file is actually a valid image
     try:
-
-        contents = await file.read()
-
         image = Image.open(
             BytesIO(contents)
         ).convert("RGB")
-
-    except Exception:
-
+    
+    except (UnidentifiedImageError, OSError):
         raise HTTPException(
             status_code=400,
-            detail="Invalid image file."
+            detail="The uploaded file is not a valid image."
         )
-
+    
     image_tensor = transform(image).unsqueeze(0)
 
     with torch.no_grad():

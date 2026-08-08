@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Waste AI</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <h1>Smart Waste AI</h1>
+            <p>
+                Upload an image of waste and let the AI classify it.
+            </p>
+        </header>
+
+        <section class="upload-card">
+
+            <label for="image-input" class="upload-area">
+                <span>Choose an image</span>
+
+                <input
+                    type="file"
+                    id="image-input"
+                    accept="image/*"
+                >
+            </label>
+
+            <div class="preview-container" id="preview-container">
+                <img id="image-preview" alt="Selected waste image">
+            </div>
+
+            <button id="classify-button" disabled>
+                Classify Waste
+            </button>
+
+        </section>
+
+        <section class="result-card" id="result-card">
+
+            <h2>Prediction</h2>
+
+            <div class="main-result">
+                <span id="prediction">-</span>
+                <span id="confidence">-</span>
+            </div>
+
+            <h3>Class Probabilities</h3>
+
+            <div id="probabilities"></div>
+
+        </section>
+
+    </main>
+
+    <script src="/static/app.js"></script>
+
+</body>
+</html>
